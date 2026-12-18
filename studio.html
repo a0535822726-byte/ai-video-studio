@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1015"><title>استوديو التوليد | AI Video Studio</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1015;--panel:#141e27;--line:#2b3c47;--gold:#e8bd69;--muted:#a7b5bf;--green:#45c6a1}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 85% 0,#20413d 0,transparent 38%),var(--bg);color:#f5f7f8;font-family:system-ui,Segoe UI,sans-serif}
+header{padding:18px max(18px,calc((100% - 920px)/2));border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;align-items:center;background:#0b1015eF;position:sticky;top:0}
+main{max-width:920px;margin:auto;padding:26px 16px 70px}.brand{font-weight:900}.brand span{color:var(--gold)}a{color:var(--gold)}.pill{font-size:12px;color:var(--muted);border:1px solid var(--line);padding:7px 10px;border-radius:30px}
+h1{font-size:clamp(28px,6vw,46px);margin:12px 0}.muted{color:var(--muted);line-height:1.8}.panel{background:linear-gradient(145deg,#17232c,#101820);border:1px solid var(--line);border-radius:20px;padding:20px;margin:16px 0}
+label{display:block;font-size:13px;color:#d1dbe0;margin:13px 0 7px}textarea,input,select{width:100%;background:#0b1319;color:white;border:1px solid #354954;border-radius:12px;padding:13px;font:inherit}textarea{min-height:115px;resize:vertical}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.btn{border:0;border-radius:12px;padding:13px 18px;background:linear-gradient(120deg,#f0cd82,#c58d3c);color:#18130b;font:inherit;font-weight:800;cursor:pointer}.btn:disabled{opacity:.45;cursor:not-allowed}.secondary{background:#263944;color:#fff;border:1px solid #40545f}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.notice{border:1px solid #765b2e;background:#332816;border-radius:12px;padding:12px;color:#f3d79f;line-height:1.8;font-size:13px}.status{padding:12px;border-radius:12px;background:#0d171d;color:var(--muted);margin-top:14px;line-height:1.8;white-space:pre-wrap}
+.media{width:100%;border-radius:14px;margin-top:14px;background:#070b0e}.media img,.media video{display:block;width:100%;border-radius:14px;max-height:520px;object-fit:contain}.check{display:flex;gap:9px;align-items:flex-start}.check input{width:auto;margin-top:4px}
+@media(max-width:600px){.grid{grid-template-columns:1fr}header{padding:14px 16px}}
+</style></head>
+<body>
+<header><div class="brand">✦ <span>استوديو الإبداع</span></div><div class="pill">محرك التوليد التجريبي</div></header>
+<main>
+<p class="muted"><a href="./index.html">العودة للواجهة الرئيسية</a></p>
+<h1>حوّل وصفك إلى <span style="color:var(--gold)">مشهد بصري</span></h1>
+<p class="muted">اكتب وصف المشهد كما تتخيله. سننشئ صورة أولاً، ثم يمكنك تحريكها إلى مقطع قصير. حافظ على تفاصيل فكرتك؛ أضف الأشخاص والمكان والوقت والحركة التي تريدها.</p>
+<div class="panel">
+<h2>1. وصف المشهد</h2>
+<label for="prompt">ماذا تريد أن يظهر في الصورة؟</label>
+<textarea id="prompt" maxlength="1000" placeholder="مثال: مشهد سينمائي واقعي لطلاب يحتفلون باليوم العالمي للغة العربية في ساحة مدرسة، حروف عربية مضيئة تتحرك في الخلفية، إضاءة ذهبية، تفاصيل واضحة..."></textarea>
+<div class="grid">
+<div><label for="ratio">مقاس المشهد</label><select id="ratio"><option value="16:9">أفقي 16:9</option><option value="9:16">عمودي 9:16</option><option value="1:1">مربع 1:1</option></select></div>
+<div><label for="motion">حركة الفيديو</label><input id="motion" maxlength="1000" value="حركة كاميرا سينمائية هادئة، حركة طبيعية للشخصيات والعناصر، دون تغيير تفاصيل المشهد الأساسي."></div>
+</div>
+<label class="check"><input id="confirm" type="checkbox"><span>أفهم أن إنشاء الصور والفيديو قد يستهلك رصيداً من حساب خدمة التوليد.</span></label>
+<div class="actions"><button class="btn" id="makeImage">إنشاء الصورة</button><button class="btn secondary" id="makeVideo" disabled>تحريك الصورة إلى فيديو</button></div>
+<div id="status" class="status">بانتظار وصفك. يلزم إعداد مفاتيح الخدمة على الخادم قبل التوليد.</div>
+<div id="result" class="media"></div>
+</div>
+<div class="notice">تنبيه: هذا إصدار ربط تجريبي. ينشئ صورة ثم مقطعاً قصيراً واحداً (5 ثوانٍ). لم يُفعّل بعد إنتاج فيلم طويل متعدد المشاهد أو التعليق الصوتي أو دمج المقاطع في MP4 واحد.</div>
+<div class="panel"><h3>إعداد التشغيل لصاحب الاستضافة</h3><p class="muted">أضف السرّين في إعدادات الاستضافة فقط، ولا تضعهما في ملفات GitHub:</p><ul class="muted"><li><code>RUNWAYML_API_SECRET</code></li><li><code>STUDIO_ACCESS_CODE</code></li></ul><label for="access">رمز تشغيل الاستوديو</label><input id="access" type="password" autocomplete="off" placeholder="أدخل الرمز الذي تم ضبطه في الاستضافة"></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);let imageUrl="",imageTask="";
+function status(t){$("status").textContent=t}
+async function callApi(payload){
+ const response=await fetch("/api/runway",{method:"POST",headers:{"Content-Type":"application/json","x-studio-access-code":$("access").value},body:JSON.stringify(payload)});
+ const data=await response.json().catch(()=>({}));
+ if(!response.ok)throw new Error(data.error||"تعذر إكمال الطلب.");
+ return data;
+}
+async function waitTask(id,label){
+ for(let i=0;i<90;i++){
+  const data=await callApi({action:"status",taskId:id});
+  const state=(data.status||"").toUpperCase();
+  status(label+" · "+(data.status||"قيد التنفيذ"));
+  if(state==="SUCCEEDED")return data;
+  if(state==="FAILED"||state==="CANCELED")throw new Error(data.failure||"فشلت عملية التوليد.");
+  await new Promise(r=>setTimeout(r,4000));
+ }
+ throw new Error("استغرق التوليد وقتاً أطول من المتوقع. يمكنك المحاولة لاحقاً.");
+}
+$("makeImage").onclick=async()=>{
+ if(!$("confirm").checked){status("وافق أولاً على احتمال استهلاك رصيد التوليد.");return}
+ const prompt=$("prompt").value.trim();if(!prompt){status("اكتب وصف المشهد أولاً.");return}
+ $("makeImage").disabled=true;$("makeVideo").disabled=true;$("result").innerHTML="";imageUrl="";
+ try{
+  status("جارٍ إرسال وصفك لإنشاء الصورة...");
+  const task=await callApi({action:"image",prompt,ratio:$("ratio").value});
+  if(!task.id)throw new Error("لم تُرجع الخدمة معرّف المهمة.");
+  const done=await waitTask(task.id,"إنشاء الصورة");
+  imageUrl=Array.isArray(done.output)?done.output[0]:"";
+  if(!imageUrl)throw new Error("اكتملت المهمة دون رابط صورة.");
+  $("result").innerHTML='<img alt="الصورة المنشأة" src="'+imageUrl.replaceAll('"','&quot;')+'">';
+  $("makeVideo").disabled=false;status("تم إنشاء الصورة. راجعها ثم اضغط «تحريك الصورة إلى فيديو».");
+ }catch(e){status(e.message)}finally{$("makeImage").disabled=false}
+};
+$("makeVideo").onclick=async()=>{
+ if(!$("confirm").checked||!imageUrl)return;
+ $("makeVideo").disabled=true;
+ try{
+  status("جارٍ إرسال الصورة لتحريكها...");
+  const task=await callApi({action:"video",prompt:$("motion").value.trim()||$("prompt").value,imageUrl,ratio:$("ratio").value});
+  if(!task.id)throw new Error("لم تُرجع الخدمة معرّف مهمة الفيديو.");
+  const done=await waitTask(task.id,"تحريك الصورة");
+  const videoUrl=Array.isArray(done.output)?done.output[0]:"";
+  if(!videoUrl)throw new Error("اكتملت المهمة دون رابط فيديو.");
+  $("result").innerHTML='<video controls playsinline src="'+videoUrl.replaceAll('"','&quot;')+'"></video><p><a target="_blank" rel="noopener" href="'+videoUrl.replaceAll('"','&quot;')+'">فتح الفيديو الناتج</a></p>';
+  status("اكتمل إنشاء المقطع المتحرك.");
+ }catch(e){status(e.message)}finally{$("makeVideo").disabled=false}
+};
+</script></body></html>
