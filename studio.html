@@ -55,18 +55,19 @@ $("plan").onclick=()=>{refreshList();if(scenes.length)setStatus("تم تحديث
 $("autoPlan").onclick=()=>{
  const idea=$("idea").value.trim();
  if(!idea){setStatus("اكتب فكرة الفيديو أولاً حتى أقسمها إلى مشاهد.");return}
- const parts=idea.split(/[.!؟?؛;\\n]+/).map(x=>x.trim()).filter(x=>x.length>2);
+ const parts=idea.split(/[.!؟?؛;\n]+/).map(x=>x.trim()).filter(x=>x.length>2);
  const body=parts.length?parts:[idea];
  const prepared=[];
  prepared.push("افتتاحية — "+body[0].slice(0,100));
  if(body.length>1)body.slice(1,6).forEach((p,i)=>prepared.push("المشهد "+(i+2)+" — "+p.slice(0,130)));
  if(body.length===1)prepared.push("الفكرة الرئيسية — "+idea.slice(0,130),"تفاصيل الفكرة — أضف هنا التفاصيل التي تريد إبرازها");
  prepared.push("الخاتمة — "+(body.length>1?body[body.length-1].slice(0,120):"رسالة تلخص فكرتك"));
- $("scenes").value=prepared.join("\\n");refreshList();
+ $("scenes").value=prepared.join("\n");refreshList();
  setStatus("جهزت مسودة من "+scenes.length+" مشاهد اعتماداً على كلماتك. راجعها وعدّلها؛ لم أضف حقائق جديدة.");
 };
 $("scenes").addEventListener("input",()=>{scenes=splitScenes();drawScene(0,0)});
-$("music").onchange=e=>{const file=e.target.files[0];if(musicUrl)URL.revokeObjectURL(musicUrl);musicUrl=file?URL.createObjectURL(file):"";musicAudio=musicUrl?new Audio(musicUrl):null;if(musicAudio){musicAudio.loop=true;musicAudio.preload="auto";}setStatus(musicAudio?"تم تجهيز الملف الصوتي ليُدمج أثناء التصدير.":"لم يتم اختيار ملف صوتي.");};\n$("images").onchange=async e=>{assets=[];for(const file of [...e.target.files]){if(file.type.startsWith("image/")){const url=URL.createObjectURL(file),im=new Image();im.src=url;await im.decode();assets.push({kind:"image",el:im,url})}else if(file.type.startsWith("video/")){const url=URL.createObjectURL(file),v=document.createElement("video");v.src=url;v.muted=true;v.loop=true;v.playsInline=true;await new Promise(r=>v.onloadeddata=r);assets.push({kind:"video",el:v,url})}}setStatus("تم تحميل "+assets.length+" ملفات وسائط.");drawScene(0,0)};
+$("music").onchange=e=>{const file=e.target.files[0];if(musicUrl)URL.revokeObjectURL(musicUrl);musicUrl=file?URL.createObjectURL(file):"";musicAudio=musicUrl?new Audio(musicUrl):null;if(musicAudio){musicAudio.loop=true;musicAudio.preload="auto";}setStatus(musicAudio?"تم تجهيز الملف الصوتي ليُدمج أثناء التصدير.":"لم يتم اختيار ملف صوتي.");};
+$("images").onchange=async e=>{assets=[];for(const file of [...e.target.files]){if(file.type.startsWith("image/")){const url=URL.createObjectURL(file),im=new Image();im.src=url;await im.decode();assets.push({kind:"image",el:im,url})}else if(file.type.startsWith("video/")){const url=URL.createObjectURL(file),v=document.createElement("video");v.src=url;v.muted=true;v.loop=true;v.playsInline=true;await new Promise(r=>v.onloadeddata=r);assets.push({kind:"video",el:v,url})}}setStatus("تم تحميل "+assets.length+" ملفات وسائط.");drawScene(0,0)};
 function speak(text){if($("voice").value!=="ar"||!("speechSynthesis"in window))return;const u=new SpeechSynthesisUtterance(text);u.lang="ar-SA";u.rate=Number($("voiceRate").value);speechSynthesis.speak(u)}
 async function playPreview(){if(!scenes.length)refreshList();if(!scenes.length)return;running=true;const dur=Number($("duration").value)*1000;for(let i=0;i<scenes.length&&running;i++){const start=performance.now();if(assets.length&&assets[i%assets.length].kind==="video"){const v=assets[i%assets.length].el;try{v.currentTime=0;await v.play()}catch{}}speak(scenes[i]);while(running&&performance.now()-start<dur){drawScene(i,Math.min(1,(performance.now()-start)/dur));await new Promise(r=>requestAnimationFrame(r))}if(assets.length&&assets[i%assets.length].kind==="video")assets[i%assets.length].el.pause()}running=false;drawScene(scenes.length-1,1)}
 $("previewBtn").onclick=()=>{if(running){running=false;speechSynthesis?.cancel?.();return}playPreview()};
