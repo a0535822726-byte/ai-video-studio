@@ -28,6 +28,15 @@ export default async function handler(req, res) {
 
   const body = req.body || {};
   const action = body.action;
+  if (action === "image" || action === "video") {
+    const ip = (req.headers["x-forwarded-for"] || req.socket?.remoteAddress || "unknown").toString().split(",")[0].trim();
+    const now = Date.now();
+    const limits = globalThis.__studioGenerationLimits || (globalThis.__studioGenerationLimits = new Map());
+    const recent = (limits.get(ip) || []).filter((time) => now - time < 60 * 60 * 1000);
+    if (recent.length >= 5) return send(res, 429, { error: "وصلت إلى الحد التجريبي: 5 طلبات توليد في الساعة. حاول لاحقاً." });
+    recent.push(now);
+    limits.set(ip, recent);
+  }
   let endpoint = "";
   let payload = null;
 
