@@ -77,7 +77,7 @@ $("makeVideo").onclick=async()=>{
  $("makeVideo").disabled=true;
  try{
   status("جارٍ إرسال الصورة لتحريكها...");
-  const task=await callApi({action:"video",prompt:$("motion").value.trim()||$("prompt").value,imageUrl,ratio:$("ratio").value});
+  const videoPrompt=($("prompt").value.trim()+" | حركة المشهد: "+($("motion").value.trim()||"حركة سينمائية طبيعية")).slice(0,1000);\n  const task=await callApi({action:"video",prompt:videoPrompt,imageUrl,ratio:$("ratio").value});
   if(!task.id)throw new Error("لم تُرجع الخدمة معرّف مهمة الفيديو.");
   const done=await waitTask(task.id,"تحريك الصورة");
   const videoUrl=Array.isArray(done.output)?done.output[0]:"";
