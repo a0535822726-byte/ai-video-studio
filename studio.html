@@ -14,11 +14,11 @@
 <h2>1 — فكرة الفيديو والمشاهد</h2>
 <label for="idea">اكتب فكرتك بالتفصيل</label><textarea id="idea" placeholder="مثال: فيديو عن اليوم العالمي للغة العربية، يبدأ بعنوان جميل، ثم مشاهد طلاب وكتب وحروف عربية، وينتهي برسالة اعتزاز باللغة..."></textarea>
 <label for="scenes">قسّم الفيديو إلى مشاهد — كل سطر مشهد مستقل</label><textarea id="scenes" placeholder="بسم الله الرحمن الرحيم\nاللغة العربية.. لغة الضاد\nحروفنا هويتنا وجمال لغتنا\nلغتنا إرث نفخر به"></textarea>
-<div class="actions"><button id="plan">ترتيب المشاهد</button></div><div id="sceneList"></div>
+<div class="actions"><button id="autoPlan" class="secondary">حوّل فكرتي إلى مشاهد تلقائياً</button><button id="plan">تحديث قائمة المشاهد</button></div><div id="sceneList"></div>
 </section>
 <section class="panel"><h2>2 — الصور والصوت</h2>
 <label for="images">أضف صوراً أو مقاطع قصيرة من جهازك (يمكن اختيار أكثر من ملف)</label><input id="images" type="file" accept="image/*,video/*" multiple>
-<p class="small">إذا أضفت صوراً، سيعرضها الفيديو بالتتابع مع حركة تقريب وانتقال. ويمكنه استخدام نصوص المشاهد كشرائح أنيقة عند عدم وجود صور. قراءة الجهاز الصوتية للمعاينة فقط ولا تدخل في ملف الفيديو.</p>
+<p class="small">إذا أضفت صوراً أو مقاطع، سيعرضها الفيديو بالتتابع مع حركة تقريب. ويمكنك إضافة موسيقى من جهازك لتدخل في ملف الفيديو النهائي.</p><label for="music">موسيقى أو ملف صوتي من جهازك (اختياري)</label><input id="music" type="file" accept="audio/*">
 <div class="grid"><div><label for="duration">مدة كل مشهد (ثوانٍ)</label><select id="duration"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div><div><label for="voice">التعليق الصوتي</label><select id="voice"><option value="off">بدون صوت آلي</option><option value="ar">قراءة أثناء المعاينة فقط (لا تُحفظ في الفيديو)</option></select></div></div>
 <label for="voiceRate">سرعة القراءة</label><input id="voiceRate" type="range" min=".75" max="1.15" step=".05" value="1">
 </section>
@@ -30,7 +30,7 @@
 </main>
 <script>
 const $=id=>document.getElementById(id),canvas=$("preview"),ctx=canvas.getContext("2d");
-let scenes=[],assets=[],running=false,recordedUrl="";
+let scenes=[],assets=[],running=false,recordedUrl="",musicUrl="",musicAudio=null,audioContext=null,musicSource=null,musicDestination=null;
 function setStatus(t){$("status").textContent=t}
 function splitScenes(){return $("scenes").value.split(/\n+/).map(x=>x.trim()).filter(Boolean)}
 function drawScene(index,progress){
@@ -51,9 +51,22 @@ function drawScene(index,progress){
  ctx.fillStyle="#edca86";ctx.fillRect(0,h-16,w*(progress),16);
 }
 function refreshList(){scenes=splitScenes();$("sceneList").innerHTML=scenes.map((s,i)=>'<div class="scene"><b>مشهد '+(i+1)+'</b> — '+s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</div>').join("");if(!scenes.length)setStatus("أضف سطراً واحداً على الأقل لكل مشهد.");else drawScene(0,0)}
-$("plan").onclick=()=>{refreshList();if(scenes.length)setStatus("تم ترتيب "+scenes.length+" مشاهد. يمكنك تعديل النصوص قبل التصدير.")};
+$("plan").onclick=()=>{refreshList();if(scenes.length)setStatus("تم تحديث "+scenes.length+" مشاهد.")};
+$("autoPlan").onclick=()=>{
+ const idea=$("idea").value.trim();
+ if(!idea){setStatus("اكتب فكرة الفيديو أولاً حتى أقسمها إلى مشاهد.");return}
+ const parts=idea.split(/[.!؟?؛;\\n]+/).map(x=>x.trim()).filter(x=>x.length>2);
+ const body=parts.length?parts:[idea];
+ const prepared=[];
+ prepared.push("افتتاحية — "+body[0].slice(0,100));
+ if(body.length>1)body.slice(1,6).forEach((p,i)=>prepared.push("المشهد "+(i+2)+" — "+p.slice(0,130)));
+ if(body.length===1)prepared.push("الفكرة الرئيسية — "+idea.slice(0,130),"تفاصيل الفكرة — أضف هنا التفاصيل التي تريد إبرازها");
+ prepared.push("الخاتمة — "+(body.length>1?body[body.length-1].slice(0,120):"رسالة تلخص فكرتك"));
+ $("scenes").value=prepared.join("\\n");refreshList();
+ setStatus("جهزت مسودة من "+scenes.length+" مشاهد اعتماداً على كلماتك. راجعها وعدّلها؛ لم أضف حقائق جديدة.");
+};
 $("scenes").addEventListener("input",()=>{scenes=splitScenes();drawScene(0,0)});
-$("images").onchange=async e=>{assets=[];for(const file of [...e.target.files]){if(file.type.startsWith("image/")){const url=URL.createObjectURL(file),im=new Image();im.src=url;await im.decode();assets.push({kind:"image",el:im,url})}else if(file.type.startsWith("video/")){const url=URL.createObjectURL(file),v=document.createElement("video");v.src=url;v.muted=true;v.loop=true;v.playsInline=true;await new Promise(r=>v.onloadeddata=r);assets.push({kind:"video",el:v,url})}}setStatus("تم تحميل "+assets.length+" ملفات وسائط.");drawScene(0,0)};
+$("music").onchange=e=>{const file=e.target.files[0];if(musicUrl)URL.revokeObjectURL(musicUrl);musicUrl=file?URL.createObjectURL(file):"";musicAudio=musicUrl?new Audio(musicUrl):null;if(musicAudio){musicAudio.loop=true;musicAudio.preload="auto";}setStatus(musicAudio?"تم تجهيز الملف الصوتي ليُدمج أثناء التصدير.":"لم يتم اختيار ملف صوتي.");};\n$("images").onchange=async e=>{assets=[];for(const file of [...e.target.files]){if(file.type.startsWith("image/")){const url=URL.createObjectURL(file),im=new Image();im.src=url;await im.decode();assets.push({kind:"image",el:im,url})}else if(file.type.startsWith("video/")){const url=URL.createObjectURL(file),v=document.createElement("video");v.src=url;v.muted=true;v.loop=true;v.playsInline=true;await new Promise(r=>v.onloadeddata=r);assets.push({kind:"video",el:v,url})}}setStatus("تم تحميل "+assets.length+" ملفات وسائط.");drawScene(0,0)};
 function speak(text){if($("voice").value!=="ar"||!("speechSynthesis"in window))return;const u=new SpeechSynthesisUtterance(text);u.lang="ar-SA";u.rate=Number($("voiceRate").value);speechSynthesis.speak(u)}
 async function playPreview(){if(!scenes.length)refreshList();if(!scenes.length)return;running=true;const dur=Number($("duration").value)*1000;for(let i=0;i<scenes.length&&running;i++){const start=performance.now();if(assets.length&&assets[i%assets.length].kind==="video"){const v=assets[i%assets.length].el;try{v.currentTime=0;await v.play()}catch{}}speak(scenes[i]);while(running&&performance.now()-start<dur){drawScene(i,Math.min(1,(performance.now()-start)/dur));await new Promise(r=>requestAnimationFrame(r))}if(assets.length&&assets[i%assets.length].kind==="video")assets[i%assets.length].el.pause()}running=false;drawScene(scenes.length-1,1)}
 $("previewBtn").onclick=()=>{if(running){running=false;speechSynthesis?.cancel?.();return}playPreview()};
@@ -61,8 +74,17 @@ $("exportBtn").onclick=async()=>{
  if(!scenes.length)refreshList();if(!scenes.length)return;
  if(!canvas.captureStream||!window.MediaRecorder){setStatus("المتصفح لا يدعم تصدير الفيديو من Canvas. جرّب متصفحاً حديثاً يدعم MediaRecorder.");return}
  $("exportBtn").disabled=true;running=true;setStatus("جارٍ تسجيل الفيديو... اترك الصفحة مفتوحة حتى يكتمل التصدير.");
- const stream=canvas.captureStream(25);let mime="video/webm;codecs=vp9";if(!MediaRecorder.isTypeSupported(mime))mime="video/webm";
- const chunks=[],rec=new MediaRecorder(stream,{mimeType:mime});rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{const blob=new Blob(chunks,{type:rec.mimeType});if(recordedUrl)URL.revokeObjectURL(recordedUrl);recordedUrl=URL.createObjectURL(blob);$("download").href=recordedUrl;$("download").hidden=false;$("download").textContent="تحميل الفيديو ("+(blob.size/1024/1024).toFixed(1)+" MB)";setStatus("اكتمل التصدير. اضغط رابط التحميل لحفظ الفيديو.");$("exportBtn").disabled=false;stream.getTracks().forEach(t=>t.stop())};
+ const stream=canvas.captureStream(25);
+ if(musicAudio){
+  try{
+   audioContext=audioContext||new (window.AudioContext||window.webkitAudioContext)();
+   if(!musicSource){musicSource=audioContext.createMediaElementSource(musicAudio);musicDestination=audioContext.createMediaStreamDestination();musicSource.connect(musicDestination);musicSource.connect(audioContext.destination);}
+   await audioContext.resume();musicAudio.currentTime=0;await musicAudio.play();
+   musicDestination.stream.getAudioTracks().forEach(t=>stream.addTrack(t));
+  }catch(e){setStatus("تعذر تشغيل ملف الصوت على هذا المتصفح. سيتم تصدير الفيديو دون موسيقى.");}
+ }
+ let mime="video/webm;codecs=vp9";if(!MediaRecorder.isTypeSupported(mime))mime="video/webm";
+ const chunks=[],rec=new MediaRecorder(stream,{mimeType:mime});rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{const blob=new Blob(chunks,{type:rec.mimeType});if(recordedUrl)URL.revokeObjectURL(recordedUrl);recordedUrl=URL.createObjectURL(blob);$("download").href=recordedUrl;$("download").hidden=false;$("download").textContent="تحميل الفيديو ("+(blob.size/1024/1024).toFixed(1)+" MB)";setStatus("اكتمل التصدير. اضغط رابط التحميل لحفظ الفيديو.");$("exportBtn").disabled=false;stream.getTracks().forEach(t=>t.stop());if(musicAudio)musicAudio.pause()};
  rec.start();const dur=Number($("duration").value)*1000;
  for(let i=0;i<scenes.length;i++){if(!running)break;const start=performance.now();drawScene(i,0);speak(scenes[i]);while(running&&performance.now()-start<dur){drawScene(i,Math.min(1,(performance.now()-start)/dur));await new Promise(r=>requestAnimationFrame(r))}}
  running=false;speechSynthesis?.cancel?.();rec.stop();
