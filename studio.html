@@ -19,7 +19,7 @@
 <section class="panel"><h2>2 — الصور والصوت</h2>
 <label for="images">أضف صوراً أو مقاطع قصيرة من جهازك (يمكن اختيار أكثر من ملف)</label><input id="images" type="file" accept="image/*,video/*" multiple>
 <p class="small">إذا أضفت صوراً أو مقاطع، سيعرضها الفيديو بالتتابع مع حركة تقريب. ويمكنك إضافة موسيقى من جهازك لتدخل في ملف الفيديو النهائي.</p><label for="music">موسيقى أو ملف صوتي من جهازك (اختياري)</label><input id="music" type="file" accept="audio/*">
-<div class="grid"><div><label for="duration">مدة كل مشهد (ثوانٍ)</label><select id="duration"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div><div><label for="voice">التعليق الصوتي</label><select id="voice"><option value="off">بدون صوت آلي</option><option value="ar">قراءة أثناء المعاينة فقط (لا تُحفظ في الفيديو)</option></select></div></div>
+<div class="grid"><div><label for="transition">انتقال المشاهد</label><select id="transition"><option value="fade">تلاشي ناعم</option><option value="slide">انزلاق للأعلى</option><option value="zoom">إطار متحرك</option><option value="cut">قطع مباشر</option></select></div><div><label for="duration">مدة كل مشهد (ثوانٍ)</label><select id="duration"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div><div><label for="voice">التعليق الصوتي</label><select id="voice"><option value="off">بدون صوت آلي</option><option value="ar">قراءة أثناء المعاينة فقط (لا تُحفظ في الفيديو)</option></select></div></div>
 <div class="grid"><div><label for="textColor">لون نص الفيديو</label><select id="textColor"><option value="#ffffff">أبيض</option><option value="#edca86">ذهبي</option><option value="#b8e6d2">أخضر فاتح</option><option value="#ffd0d0">وردي فاتح</option></select></div><div><label for="fontSize">حجم النص</label><input id="fontSize" type="range" min="36" max="72" step="2" value="54"></div></div><label for="voiceRate">سرعة القراءة</label><input id="voiceRate" type="range" min=".75" max="1.15" step=".05" value="1">
 </section>
 <section class="panel"><h2>3 — المعاينة والتصدير</h2><canvas id="preview" width="1280" height="720"></canvas>
@@ -47,7 +47,7 @@ function drawScene(index,progress){
  ctx.textAlign="center";ctx.direction="rtl";ctx.fillStyle="#edca86";ctx.font="bold 30px system-ui";ctx.fillText("استوديو الفيديو",w/2,90);
  const text=scenes[index]||"فكرتك تبدأ هنا";let lines=[];let words=text.split(" "),line="";
  ctx.font="bold 54px system-ui";for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>w-150&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);
- ctx.fillStyle=$("textColor")?.value||"#fff";ctx.font="bold "+($("fontSize")?.value||54)+"px system-ui";lines.slice(0,3).forEach((l,i)=>ctx.fillText(l,w/2,h/2+(i-(Math.min(lines.length,3)-1)/2)*75));
+ const transition=$("transition")?.value||"fade";const edge=Math.min(1,progress*5,(1-progress)*5);ctx.globalAlpha=transition==="fade"?Math.max(.12,edge):1;ctx.fillStyle=$("textColor")?.value||"#fff";ctx.font="bold "+($("fontSize")?.value||54)+"px system-ui";const slide=transition==="slide"?(1-progress)*70:0;lines.slice(0,3).forEach((l,i)=>ctx.fillText(l,w/2,h/2-slide+(i-(Math.min(lines.length,3)-1)/2)*75));ctx.globalAlpha=1;if(transition==="zoom"){ctx.strokeStyle="rgba(237,202,134,"+(.18+progress*.22)+")";ctx.lineWidth=5;ctx.strokeRect(40+progress*18,40+progress*18,w-80-progress*36,h-80-progress*36);}
  ctx.fillStyle="#edca86";ctx.fillRect(0,h-16,w*(progress),16);
 }
 function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
@@ -60,7 +60,7 @@ function refreshList(){
 $("sceneList").addEventListener("input",e=>{if(!e.target.classList.contains("scene-edit"))return;const i=Number(e.target.closest(".scene").dataset.index);scenes[i]=e.target.value;syncScenes();drawScene(Math.min(i,scenes.length-1),0)});
 $("sceneList").addEventListener("click",e=>{const b=e.target.closest("button[data-act]");if(!b)return;const card=b.closest(".scene"),i=Number(card.dataset.index),act=b.dataset.act;if(act==="delete")scenes.splice(i,1);if(act==="up"&&i>0)[scenes[i-1],scenes[i]]=[scenes[i],scenes[i-1]];if(act==="down"&&i<scenes.length-1)[scenes[i+1],scenes[i]]=[scenes[i],scenes[i+1]];syncScenes();refreshList();setStatus("تم تحديث ترتيب المشاهد.")});
 $("addScene").onclick=()=>{scenes=splitScenes();scenes.push("اكتب نص المشهد الجديد هنا");syncScenes();refreshList();setStatus("أضيف مشهد جديد. عدّل نصه من المربع.")};
-["textColor","fontSize"].forEach(id=>$(id).addEventListener("input",()=>drawScene(0,0)));
+["textColor","fontSize","transition"].forEach(id=>$(id).addEventListener("input",()=>drawScene(0,0)));
 $("plan").onclick=()=>{refreshList();if(scenes.length)setStatus("تم تحديث "+scenes.length+" مشاهد.")};
 $("autoPlan").onclick=()=>{
  const idea=$("idea").value.trim();
