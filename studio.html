@@ -4,7 +4,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101817"><title>استوديو الفيديو المجاني</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#0d1415;color:#f5f6f2;font-family:system-ui,Arial}header{padding:18px;background:#121e1d;border-bottom:1px solid #35423d}main{max-width:900px;margin:auto;padding:20px 14px 60px}h1{font-size:30px;margin:8px 0;color:#edca86}.muted{color:#b7c2bb;line-height:1.8}.panel{background:#162220;border:1px solid #35443e;border-radius:16px;padding:16px;margin:14px 0}label{display:block;margin:12px 0 6px;color:#e4d8bd}textarea,input,select{width:100%;border:1px solid #46574f;border-radius:10px;background:#0c1513;color:white;padding:12px;font:inherit}textarea{min-height:110px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}button{border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:700;background:#e8c47c;color:#201a10;cursor:pointer}button:disabled{opacity:.5}.secondary{background:#344740;color:#fff}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}canvas{width:100%;background:#050807;border-radius:12px;margin-top:12px}.status{background:#0b1412;padding:12px;border-radius:10px;color:#c7d1ca;white-space:pre-wrap;line-height:1.7}.small{font-size:12px;color:#aab7af}.scene{padding:9px;border:1px solid #3a4a43;border-radius:9px;margin:6px 0}.scene b{color:#e8c47c}@media(max-width:600px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
+*{box-sizing:border-box}body{margin:0;background:#0d1415;color:#f5f6f2;font-family:system-ui,Arial}header{padding:18px;background:#121e1d;border-bottom:1px solid #35423d}main{max-width:900px;margin:auto;padding:20px 14px 60px}h1{font-size:30px;margin:8px 0;color:#edca86}.muted{color:#b7c2bb;line-height:1.8}.panel{background:#162220;border:1px solid #35443e;border-radius:16px;padding:16px;margin:14px 0}label{display:block;margin:12px 0 6px;color:#e4d8bd}textarea,input,select{width:100%;border:1px solid #46574f;border-radius:10px;background:#0c1513;color:white;padding:12px;font:inherit}textarea{min-height:110px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}button{border:0;border-radius:10px;padding:12px 16px;font:inherit;font-weight:700;background:#e8c47c;color:#201a10;cursor:pointer}button:disabled{opacity:.5}.secondary{background:#344740;color:#fff}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}canvas{width:100%;background:#050807;border-radius:12px;margin-top:12px}.status{background:#0b1412;padding:12px;border-radius:10px;color:#c7d1ca;white-space:pre-wrap;line-height:1.7}.small{font-size:12px;color:#aab7af}.scene{padding:9px;border:1px solid #3a4a43;border-radius:9px;margin:6px 0}.scene b{color:#e8c47c}.scene textarea{min-height:62px;margin:8px 0}.scene-actions{display:flex;gap:6px;flex-wrap:wrap}.scene-actions button{padding:7px 10px;font-size:13px}.scene-actions .danger{background:#653b3b;color:#fff}@media(max-width:600px){.grid{grid-template-columns:1fr}h1{font-size:25px}}
 </style></head>
 <body><header><b>✦ استوديو الفيديو المجاني</b></header>
 <main><p class="muted"><a href="./index.html" style="color:#edca86">العودة للرئيسية</a></p>
@@ -14,13 +14,13 @@
 <h2>1 — فكرة الفيديو والمشاهد</h2>
 <label for="idea">اكتب فكرتك بالتفصيل</label><textarea id="idea" placeholder="مثال: فيديو عن اليوم العالمي للغة العربية، يبدأ بعنوان جميل، ثم مشاهد طلاب وكتب وحروف عربية، وينتهي برسالة اعتزاز باللغة..."></textarea>
 <label for="scenes">قسّم الفيديو إلى مشاهد — كل سطر مشهد مستقل</label><textarea id="scenes" placeholder="بسم الله الرحمن الرحيم\nاللغة العربية.. لغة الضاد\nحروفنا هويتنا وجمال لغتنا\nلغتنا إرث نفخر به"></textarea>
-<div class="actions"><button id="autoPlan" class="secondary">حوّل فكرتي إلى مشاهد تلقائياً</button><button id="plan">تحديث قائمة المشاهد</button></div><div id="sceneList"></div>
+<div class="actions"><button id="autoPlan" class="secondary">حوّل فكرتي إلى مشاهد تلقائياً</button><button id="plan">تحديث قائمة المشاهد</button></div><div class="actions"><button id="addScene" class="secondary">＋ إضافة مشهد</button></div><div id="sceneList"></div>
 </section>
 <section class="panel"><h2>2 — الصور والصوت</h2>
 <label for="images">أضف صوراً أو مقاطع قصيرة من جهازك (يمكن اختيار أكثر من ملف)</label><input id="images" type="file" accept="image/*,video/*" multiple>
 <p class="small">إذا أضفت صوراً أو مقاطع، سيعرضها الفيديو بالتتابع مع حركة تقريب. ويمكنك إضافة موسيقى من جهازك لتدخل في ملف الفيديو النهائي.</p><label for="music">موسيقى أو ملف صوتي من جهازك (اختياري)</label><input id="music" type="file" accept="audio/*">
 <div class="grid"><div><label for="duration">مدة كل مشهد (ثوانٍ)</label><select id="duration"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div><div><label for="voice">التعليق الصوتي</label><select id="voice"><option value="off">بدون صوت آلي</option><option value="ar">قراءة أثناء المعاينة فقط (لا تُحفظ في الفيديو)</option></select></div></div>
-<label for="voiceRate">سرعة القراءة</label><input id="voiceRate" type="range" min=".75" max="1.15" step=".05" value="1">
+<div class="grid"><div><label for="textColor">لون نص الفيديو</label><select id="textColor"><option value="#ffffff">أبيض</option><option value="#edca86">ذهبي</option><option value="#b8e6d2">أخضر فاتح</option><option value="#ffd0d0">وردي فاتح</option></select></div><div><label for="fontSize">حجم النص</label><input id="fontSize" type="range" min="36" max="72" step="2" value="54"></div></div><label for="voiceRate">سرعة القراءة</label><input id="voiceRate" type="range" min=".75" max="1.15" step=".05" value="1">
 </section>
 <section class="panel"><h2>3 — المعاينة والتصدير</h2><canvas id="preview" width="1280" height="720"></canvas>
 <div class="actions"><button id="previewBtn" class="secondary">معاينة المشاهد</button><button id="exportBtn">تصدير الفيديو</button></div>
@@ -47,10 +47,20 @@ function drawScene(index,progress){
  ctx.textAlign="center";ctx.direction="rtl";ctx.fillStyle="#edca86";ctx.font="bold 30px system-ui";ctx.fillText("استوديو الفيديو",w/2,90);
  const text=scenes[index]||"فكرتك تبدأ هنا";let lines=[];let words=text.split(" "),line="";
  ctx.font="bold 54px system-ui";for(const word of words){const test=line?line+" "+word:word;if(ctx.measureText(test).width>w-150&&line){lines.push(line);line=word}else line=test}if(line)lines.push(line);
- ctx.fillStyle="#fff";lines.slice(0,3).forEach((l,i)=>ctx.fillText(l,w/2,h/2+(i-(Math.min(lines.length,3)-1)/2)*75));
+ ctx.fillStyle=$("textColor")?.value||"#fff";ctx.font="bold "+($("fontSize")?.value||54)+"px system-ui";lines.slice(0,3).forEach((l,i)=>ctx.fillText(l,w/2,h/2+(i-(Math.min(lines.length,3)-1)/2)*75));
  ctx.fillStyle="#edca86";ctx.fillRect(0,h-16,w*(progress),16);
 }
-function refreshList(){scenes=splitScenes();$("sceneList").innerHTML=scenes.map((s,i)=>'<div class="scene"><b>مشهد '+(i+1)+'</b> — '+s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))+'</div>').join("");if(!scenes.length)setStatus("أضف سطراً واحداً على الأقل لكل مشهد.");else drawScene(0,0)}
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function syncScenes(){ $("scenes").value=scenes.join("\\n"); }
+function refreshList(){
+ scenes=splitScenes();
+ $("sceneList").innerHTML=scenes.map((s,i)=>'<div class="scene" data-index="'+i+'"><b>مشهد '+(i+1)+'</b><textarea class="scene-edit" aria-label="نص المشهد '+(i+1)+'">'+esc(s)+'</textarea><div class="scene-actions"><button type="button" class="secondary" data-act="up" '+(i===0?'disabled':'')+'>↑ للأعلى</button><button type="button" class="secondary" data-act="down" '+(i===scenes.length-1?'disabled':'')+'>↓ للأسفل</button><button type="button" class="danger" data-act="delete">حذف</button></div></div>').join("");
+ if(!scenes.length)setStatus("أضف سطراً واحداً على الأقل لكل مشهد.");else drawScene(0,0)
+}
+$("sceneList").addEventListener("input",e=>{if(!e.target.classList.contains("scene-edit"))return;const i=Number(e.target.closest(".scene").dataset.index);scenes[i]=e.target.value;syncScenes();drawScene(Math.min(i,scenes.length-1),0)});
+$("sceneList").addEventListener("click",e=>{const b=e.target.closest("button[data-act]");if(!b)return;const card=b.closest(".scene"),i=Number(card.dataset.index),act=b.dataset.act;if(act==="delete")scenes.splice(i,1);if(act==="up"&&i>0)[scenes[i-1],scenes[i]]=[scenes[i],scenes[i-1]];if(act==="down"&&i<scenes.length-1)[scenes[i+1],scenes[i]]=[scenes[i],scenes[i+1]];syncScenes();refreshList();setStatus("تم تحديث ترتيب المشاهد.")});
+$("addScene").onclick=()=>{scenes=splitScenes();scenes.push("اكتب نص المشهد الجديد هنا");syncScenes();refreshList();setStatus("أضيف مشهد جديد. عدّل نصه من المربع.")};
+["textColor","fontSize"].forEach(id=>$(id).addEventListener("input",()=>drawScene(0,0)));
 $("plan").onclick=()=>{refreshList();if(scenes.length)setStatus("تم تحديث "+scenes.length+" مشاهد.")};
 $("autoPlan").onclick=()=>{
  const idea=$("idea").value.trim();
