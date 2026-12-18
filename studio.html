@@ -87,7 +87,7 @@ $("exportBtn").onclick=async()=>{
  let mime="video/webm;codecs=vp9";if(!MediaRecorder.isTypeSupported(mime))mime="video/webm";
  const chunks=[],rec=new MediaRecorder(stream,{mimeType:mime});rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{const blob=new Blob(chunks,{type:rec.mimeType});if(recordedUrl)URL.revokeObjectURL(recordedUrl);recordedUrl=URL.createObjectURL(blob);$("download").href=recordedUrl;$("download").hidden=false;$("download").textContent="تحميل الفيديو ("+(blob.size/1024/1024).toFixed(1)+" MB)";setStatus("اكتمل التصدير. اضغط رابط التحميل لحفظ الفيديو.");$("exportBtn").disabled=false;stream.getTracks().forEach(t=>t.stop());if(musicAudio)musicAudio.pause()};
  rec.start();const dur=Number($("duration").value)*1000;
- for(let i=0;i<scenes.length;i++){if(!running)break;const start=performance.now();drawScene(i,0);speak(scenes[i]);while(running&&performance.now()-start<dur){drawScene(i,Math.min(1,(performance.now()-start)/dur));await new Promise(r=>requestAnimationFrame(r))}}
+ for(let i=0;i<scenes.length;i++){if(!running)break;const asset=assets.length?assets[i%assets.length]:null;if(asset&&asset.kind==="video"){try{asset.el.currentTime=0;await asset.el.play()}catch(e){}}const start=performance.now();drawScene(i,0);while(running&&performance.now()-start<dur){drawScene(i,Math.min(1,(performance.now()-start)/dur));await new Promise(r=>requestAnimationFrame(r))}if(asset&&asset.kind==="video")asset.el.pause()}
  running=false;speechSynthesis?.cancel?.();rec.stop();
 };
 drawScene(0,0);
