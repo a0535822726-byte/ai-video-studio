@@ -18,8 +18,8 @@
 </section>
 <section class="panel"><h2>2 — الصور والصوت</h2>
 <label for="images">أضف صوراً أو مقاطع قصيرة من جهازك (يمكن اختيار أكثر من ملف)</label><input id="images" type="file" accept="image/*,video/*" multiple>
-<p class="small">إذا أضفت صوراً، سيعرضها الفيديو بالتتابع مع حركة تقريب وانتقال. ويمكنه استخدام نصوص المشاهد كشرائح أنيقة عند عدم وجود صور.</p>
-<div class="grid"><div><label for="duration">مدة كل مشهد (ثوانٍ)</label><select id="duration"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div><div><label for="voice">التعليق الصوتي</label><select id="voice"><option value="off">بدون صوت آلي</option><option value="ar">قراءة النص بالعربية من الجهاز</option></select></div></div>
+<p class="small">إذا أضفت صوراً، سيعرضها الفيديو بالتتابع مع حركة تقريب وانتقال. ويمكنه استخدام نصوص المشاهد كشرائح أنيقة عند عدم وجود صور. قراءة الجهاز الصوتية للمعاينة فقط ولا تدخل في ملف الفيديو.</p>
+<div class="grid"><div><label for="duration">مدة كل مشهد (ثوانٍ)</label><select id="duration"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div><div><label for="voice">التعليق الصوتي</label><select id="voice"><option value="off">بدون صوت آلي</option><option value="ar">قراءة أثناء المعاينة فقط (لا تُحفظ في الفيديو)</option></select></div></div>
 <label for="voiceRate">سرعة القراءة</label><input id="voiceRate" type="range" min=".75" max="1.15" step=".05" value="1">
 </section>
 <section class="panel"><h2>3 — المعاينة والتصدير</h2><canvas id="preview" width="1280" height="720"></canvas>
