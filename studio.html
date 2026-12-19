@@ -19,7 +19,7 @@
 <section class="panel"><h2>2 — الصور والصوت</h2>
 <label for="images">أضف صوراً أو مقاطع قصيرة من جهازك (يمكن اختيار أكثر من ملف)</label><input id="images" type="file" accept="image/*,video/*" multiple>
 <p class="small">إذا أضفت صوراً أو مقاطع، سيعرضها الفيديو بالتتابع مع حركة تقريب. ويمكنك إضافة موسيقى من جهازك لتدخل في ملف الفيديو النهائي.</p><label for="music">موسيقى أو ملف صوتي من جهازك (اختياري)</label><input id="music" type="file" accept="audio/*">
-<div class="grid"><div><label for="transition">انتقال المشاهد</label><select id="transition"><option value="fade">تلاشي ناعم</option><option value="slide">انزلاق للأعلى</option><option value="zoom">إطار متحرك</option><option value="cut">قطع مباشر</option></select></div><div><label for="duration">مدة كل مشهد (ثوانٍ)</label><select id="duration"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div><div><label for="voice">التعليق الصوتي</label><select id="voice"><option value="off">بدون صوت آلي</option><option value="ar">قراءة أثناء المعاينة فقط (لا تُحفظ في الفيديو)</option></select></div></div>
+<div class="grid"><div><label for="aspectRatio">مقاس الفيديو</label><select id="aspectRatio"><option value="landscape">أفقي 16:9 — يوتيوب</option><option value="portrait">عمودي 9:16 — ريلز/تيك توك</option><option value="square">مربع 1:1</option></select></div><div><label for="transition">انتقال المشاهد</label><select id="transition"><option value="fade">تلاشي ناعم</option><option value="slide">انزلاق للأعلى</option><option value="zoom">إطار متحرك</option><option value="cut">قطع مباشر</option></select></div><div><label for="duration">مدة كل مشهد (ثوانٍ)</label><select id="duration"><option>3</option><option selected>4</option><option>5</option><option>6</option></select></div><div><label for="voice">التعليق الصوتي</label><select id="voice"><option value="off">بدون صوت آلي</option><option value="ar">قراءة أثناء المعاينة فقط (لا تُحفظ في الفيديو)</option></select></div></div>
 <div class="grid"><div><label for="textColor">لون نص الفيديو</label><select id="textColor"><option value="#ffffff">أبيض</option><option value="#edca86">ذهبي</option><option value="#b8e6d2">أخضر فاتح</option><option value="#ffd0d0">وردي فاتح</option></select></div><div><label for="fontSize">حجم النص</label><input id="fontSize" type="range" min="36" max="72" step="2" value="54"></div></div><label for="voiceRate">سرعة القراءة</label><input id="voiceRate" type="range" min=".75" max="1.15" step=".05" value="1">
 </section>
 <section class="panel"><h2>3 — المعاينة والتصدير</h2><canvas id="preview" width="1280" height="720"></canvas>
@@ -61,6 +61,12 @@ $("sceneList").addEventListener("input",e=>{if(!e.target.classList.contains("sce
 $("sceneList").addEventListener("click",e=>{const b=e.target.closest("button[data-act]");if(!b)return;const card=b.closest(".scene"),i=Number(card.dataset.index),act=b.dataset.act;if(act==="delete")scenes.splice(i,1);if(act==="up"&&i>0)[scenes[i-1],scenes[i]]=[scenes[i],scenes[i-1]];if(act==="down"&&i<scenes.length-1)[scenes[i+1],scenes[i]]=[scenes[i],scenes[i+1]];syncScenes();refreshList();setStatus("تم تحديث ترتيب المشاهد.")});
 $("addScene").onclick=()=>{scenes=splitScenes();scenes.push("اكتب نص المشهد الجديد هنا");syncScenes();refreshList();setStatus("أضيف مشهد جديد. عدّل نصه من المربع.")};
 ["textColor","fontSize","transition"].forEach(id=>$(id).addEventListener("input",()=>drawScene(0,0)));
+$("aspectRatio").addEventListener("change",()=>{
+ const sizes={landscape:[1280,720],portrait:[720,1280],square:[900,900]};
+ const size=sizes[$("aspectRatio").value]||sizes.landscape;
+ canvas.width=size[0];canvas.height=size[1];drawScene(0,0);
+ setStatus("تم تغيير مقاس المشروع إلى "+$("aspectRatio").selectedOptions[0].text+".");
+});
 $("plan").onclick=()=>{refreshList();if(scenes.length)setStatus("تم تحديث "+scenes.length+" مشاهد.")};
 $("autoPlan").onclick=()=>{
  const idea=$("idea").value.trim();
