@@ -51,7 +51,7 @@ function drawScene(index,progress){
  ctx.fillStyle="#edca86";ctx.fillRect(0,h-16,w*(progress),16);
 }
 function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
-function syncScenes(){ $("scenes").value=scenes.join("\\n"); }
+function syncScenes(){ $("scenes").value=scenes.join("\n"); }
 function refreshList(){
  scenes=splitScenes();
  $("sceneList").innerHTML=scenes.map((s,i)=>'<div class="scene" data-index="'+i+'"><b>مشهد '+(i+1)+'</b><textarea class="scene-edit" aria-label="نص المشهد '+(i+1)+'">'+esc(s)+'</textarea><div class="scene-actions"><button type="button" class="secondary" data-act="up" '+(i===0?'disabled':'')+'>↑ للأعلى</button><button type="button" class="secondary" data-act="down" '+(i===scenes.length-1?'disabled':'')+'>↓ للأسفل</button><button type="button" class="danger" data-act="delete">حذف</button></div></div>').join("");
